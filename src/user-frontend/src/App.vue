@@ -1,6 +1,10 @@
 <script setup>
+import DOMPurify from 'dompurify'
+import { marked } from 'marked'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { commerceApi, createRealtimeConnection, customerApi, listDemoUsers, login, newId } from './api'
+
+marked.setOptions({ gfm: true, breaks: true })
 
 const mallProductIds = new Set(['PRODUCT_001', 'PRODUCT_002', 'PRODUCT_003', 'PRODUCT_004', 'PRODUCT_005'])
 const session = reactive({ token: localStorage.getItem('customer_token') || '', user: null })
@@ -77,6 +81,12 @@ function messageText(message) {
   if (content.object_type === 'order') return `已发送订单 ${content.object_id}`
   if (content.object_type === 'product') return `已发送商品 ${content.object_id}`
   return '暂不支持的消息'
+}
+
+function messageHtml(message) {
+  return DOMPurify.sanitize(marked.parse(messageText(message)), {
+    USE_PROFILES: { html: true },
+  })
 }
 
 function upsertMessage(collection, message) {
@@ -182,7 +192,7 @@ async function loadCurrentConversation() {
   const current = await customerApi.currentConversation(session.token)
   conversationId.value = current.id
   conversationMode.value = current.mode
-  if (current.mode === 'AI' && current.processing) {
+  if (current.mode === 'AI' && current.is_processing) {
     updateAiProcessing('active', 'AI 正在处理你的问题')
   } else {
     updateAiProcessing()
@@ -464,7 +474,8 @@ watch(route, loadPage)
               <article v-for="message in messages" :key="message.message_id || message.sequence" :class="['message', message.role]">
                 <span class="avatar">{{ message.role === 'user' ? '我' : message.role === 'human' ? '人' : 'AI' }}</span>
                 <div class="bubble">
-                  <div class="message-text">{{ messageText(message) }}</div>
+                  <div v-if="message.role === 'user'" class="message-text">{{ messageText(message) }}</div>
+                  <div v-else class="message-text markdown-body" v-html="messageHtml(message)"></div>
                   <small v-if="message.delivery_status === 'sending'" class="delivery-state">发送中</small>
                   <small v-else-if="message.delivery_status === 'failed'" class="delivery-state failed">发送失败</small>
                   <div v-if="messageChoices(message).length" class="choice-list" aria-label="请选择咨询对象">

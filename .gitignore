@@ -10,3 +10,4 @@ uploads/
 *.tar
 *.tar.gz
 celerybeat-schedule*
+dist/
