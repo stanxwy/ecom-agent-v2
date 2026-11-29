@@ -1,7 +1,8 @@
+from sqlalchemy import text
+
 from app import models  # noqa: F401
 from app.database import Base, SessionLocal, engine
 from app.seed import seed_demo_data
-from sqlalchemy import text
 
 
 def reset_data() -> None:

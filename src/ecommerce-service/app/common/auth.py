@@ -2,9 +2,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 import jwt
-from app.common.config import get_settings
 from fastapi import Depends, Header, HTTPException, status
 from pydantic import BaseModel
+
+from app.common.config import get_settings
 
 
 class Principal(BaseModel):

@@ -1,6 +1,7 @@
-from app.common.config import get_settings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from app.common.config import get_settings
 
 
 class Base(DeclarativeBase):

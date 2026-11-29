@@ -1,8 +1,9 @@
 from decimal import Decimal
 
-from app.models import Logistics, Order, OrderItem, Product, User
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from app.models import Logistics, Order, OrderItem, Product, User
 
 
 def seed_demo_data(db: Session) -> None:

@@ -3,6 +3,11 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import uuid4
 
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
 from app.common.auth import (
     Principal,
     create_access_token,
@@ -13,10 +18,6 @@ from app.database import Base, SessionLocal, engine, get_db
 from app.models import AfterSale, IdempotencyRecord, Order, Product, User
 from app.schemas import AddressUpdate, AfterSaleCreate, DemoLoginRequest, money
 from app.seed import seed_demo_data
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
 
 ORDER_STATUS_LABELS = {
     "paid": "已支付",
