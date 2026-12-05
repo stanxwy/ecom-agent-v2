@@ -11,3 +11,4 @@ uploads/
 *.tar.gz
 celerybeat-schedule*
 dist/
+pid.json
